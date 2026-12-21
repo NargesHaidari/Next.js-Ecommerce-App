@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #F5B99D;
+  --color-primary-light: #FFE2D4;
+  --color-primary-dark: #F47F5A;
+  --color-white: #FFFFFF;
+  --color-background: #FFF7F2;
+  --color-dark: #55372D;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
