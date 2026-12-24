@@ -1,5 +1,8 @@
+import mongoose from "mongoose"
+
 import { auth } from "@/auth"
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
+import Order from "@/models/Order"
 
 export async function POST(req, { params }) {
   const { id } = await params
@@ -7,13 +10,17 @@ export async function POST(req, { params }) {
   const session = await auth()
   if (!session) return Response.json({ error: "Login required" }, { status: 401 })
 
-  // Test gateway: approves instantly. Swap this update for the real gateway verification
-  const paid = await prisma.order.updateMany({
-    where: { id, userId: session.user.id, status: "PENDING" },
-    data: { status: "PAID", paidAt: new Date() },
-  })
+  if (!mongoose.isValidObjectId(id)) return Response.json({ error: "Order not found" }, { status: 404 })
 
-  if (paid.count === 0) return Response.json({ error: "Order not found" }, { status: 404 })
+  await connectDB()
+
+  // Test gateway: approves instantly. Swap this update for the real gateway verification
+  const paid = await Order.updateOne(
+    { _id: id, userId: session.user.id, status: "PENDING" },
+    { status: "PAID", paidAt: new Date() }
+  )
+
+  if (paid.modifiedCount === 0) return Response.json({ error: "Order not found" }, { status: 404 })
 
   return Response.json({ ok: true })
 }

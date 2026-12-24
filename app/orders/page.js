@@ -3,7 +3,8 @@ import Image from "next/image"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/auth"
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
+import Order from "@/models/Order"
 import { money } from "@/lib/money"
 import SignOutButton from "@/components/SignOutButton"
 
@@ -34,11 +35,8 @@ export default async function Orders() {
   const session = await auth()
   if (!session) redirect("/login?next=/orders")
 
-  const orders = await prisma.order.findMany({
-    where: { userId: session.user.id },
-    include: { items: true },
-    orderBy: { createdAt: "desc" },
-  })
+  await connectDB()
+  const orders = await Order.find({ userId: session.user.id }).sort({ createdAt: -1 }).lean()
 
   return (
     <div className={styles.page}>
@@ -57,10 +55,10 @@ export default async function Orders() {
       ) : (
         <div className={styles.list}>
           {orders.map((order) => (
-            <div key={order.id} className={styles.order}>
+            <div key={String(order._id)} className={styles.order}>
               <div className={styles.orderHead}>
                 <div>
-                  <p className={styles.orderId}>Order #{order.id.slice(-8).toUpperCase()}</p>
+                  <p className={styles.orderId}>Order #{String(order._id).slice(-8).toUpperCase()}</p>
                   <p className={styles.date}>{order.createdAt.toLocaleDateString("en-US", { dateStyle: "medium" })}</p>
                 </div>
                 <span className={order.status === "PAID" ? styles.paid : styles.pending}>{order.status === "PAID" ? "Paid" : "Waiting for payment"}</span>
@@ -68,7 +66,7 @@ export default async function Orders() {
 
               <div className={styles.thumbs}>
                 {order.items.map((item) => (
-                  <div key={item.id} className={styles.thumb}>
+                  <div key={item.productId} className={styles.thumb}>
                     <Image src={item.image} alt={item.title} fill sizes="56px" className={styles.thumbImage} />
                   </div>
                 ))}
@@ -77,7 +75,7 @@ export default async function Orders() {
               <div className={styles.orderFoot}>
                 <span className={styles.total}>{money(order.total / 100)}</span>
                 {order.status === "PENDING" && (
-                  <Link href={`/pay/${order.id}`} className={styles.payLink}>
+                  <Link href={`/pay/${order._id}`} className={styles.payLink}>
                     Pay now
                   </Link>
                 )}

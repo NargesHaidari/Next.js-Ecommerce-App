@@ -1,6 +1,7 @@
 import { auth } from "@/auth"
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
 import { getProduct } from "@/lib/products"
+import Order from "@/models/Order"
 
 export async function POST(req) {
   const session = await auth()
@@ -31,9 +32,8 @@ export async function POST(req) {
 
   const total = lines.reduce((sum, line) => sum + line.price * line.qty, 0)
 
-  const order = await prisma.order.create({
-    data: { userId: session.user.id, total, items: { create: lines } },
-  })
+  await connectDB()
+  const order = await Order.create({ userId: session.user.id, total, items: lines })
 
   return Response.json({ id: order.id })
 }

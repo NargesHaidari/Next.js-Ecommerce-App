@@ -1,9 +1,11 @@
 import Link from "next/link"
 import Image from "next/image"
 import { notFound, redirect } from "next/navigation"
+import mongoose from "mongoose"
 
 import { auth } from "@/auth"
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
+import Order from "@/models/Order"
 import { money } from "@/lib/money"
 import PayButton from "@/components/PayButton"
 
@@ -34,11 +36,13 @@ export default async function Pay({ params }) {
   const session = await auth()
   if (!session) redirect(`/login?next=/pay/${id}`)
 
-  const order = await prisma.order.findFirst({
-    where: { id, userId: session.user.id },
-    include: { items: true },
-  })
+  if (!mongoose.isValidObjectId(id)) notFound()
+
+  await connectDB()
+  const order = await Order.findOne({ _id: id, userId: session.user.id }).lean()
   if (!order) notFound()
+
+  const code = String(order._id).slice(-8).toUpperCase()
 
   if (order.status === "PAID") {
     return (
@@ -46,7 +50,7 @@ export default async function Pay({ params }) {
         <div className={styles.card}>
           <h1 className={styles.title}>Payment received</h1>
           <p className={styles.hint}>
-            Thank you! Order #{order.id.slice(-8).toUpperCase()} for {money(order.total / 100)} is confirmed.
+            Thank you! Order #{code} for {money(order.total / 100)} is confirmed.
           </p>
           <div className={styles.actions}>
             <Link href="/orders" className={styles.primary}>
@@ -65,11 +69,11 @@ export default async function Pay({ params }) {
     <div className={styles.page}>
       <div className={styles.card}>
         <h1 className={styles.title}>Review and pay</h1>
-        <p className={styles.hint}>Order #{order.id.slice(-8).toUpperCase()}</p>
+        <p className={styles.hint}>Order #{code}</p>
 
         <div className={styles.lines}>
           {order.items.map((item) => (
-            <div key={item.id} className={styles.line}>
+            <div key={item.productId} className={styles.line}>
               <div className={styles.thumb}>
                 <Image src={item.image} alt={item.title} fill sizes="48px" className={styles.thumbImage} />
               </div>
@@ -87,7 +91,7 @@ export default async function Pay({ params }) {
 
         <p className={styles.note}>Test payment mode: no real card is charged.</p>
 
-        <PayButton id={order.id} />
+        <PayButton id={String(order._id)} />
       </div>
     </div>
   )
