@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs"
 
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
+import User from "@/models/User"
 
 export async function POST(req) {
   const { name, email, password } = await req.json()
@@ -9,18 +10,14 @@ export async function POST(req) {
     return Response.json({ error: "Enter your name, a valid email and a password of 8+ characters" }, { status: 400 })
   }
 
-  const exists = await prisma.user.findUnique({ where: { email: email.toLowerCase() } })
+  await connectDB()
+
+  const exists = await User.findOne({ email: email.toLowerCase() })
   if (exists) {
     return Response.json({ error: "This email already has an account" }, { status: 409 })
   }
 
-  await prisma.user.create({
-    data: {
-      name: name.trim(),
-      email: email.toLowerCase(),
-      password: await bcrypt.hash(password, 10),
-    },
-  })
+  await User.create({ name, email, password: await bcrypt.hash(password, 10) })
 
   return Response.json({ ok: true }, { status: 201 })
 }

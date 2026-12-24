@@ -2,7 +2,8 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 
-import { prisma } from "@/lib/prisma"
+import { connectDB } from "@/lib/mongodb"
+import User from "@/models/User"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -10,9 +11,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       async authorize(credentials) {
-        const user = await prisma.user.findUnique({
-          where: { email: String(credentials.email).toLowerCase() },
-        })
+        await connectDB()
+        const user = await User.findOne({ email: String(credentials.email).toLowerCase() })
         if (!user) return null
 
         const match = await bcrypt.compare(String(credentials.password), user.password)
