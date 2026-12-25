@@ -2,6 +2,7 @@ import mongoose from "mongoose"
 
 import { auth } from "@/auth"
 import { connectDB } from "@/lib/mongodb"
+import { sendOrderMail } from "@/lib/mail"
 import Order from "@/models/Order"
 
 export async function POST(req, { params }) {
@@ -21,6 +22,13 @@ export async function POST(req, { params }) {
   )
 
   if (paid.modifiedCount === 0) return Response.json({ error: "Order not found" }, { status: 404 })
+
+  try {
+    await sendOrderMail(session.user.email, await Order.findById(id).lean())
+  } catch (error) {
+    // A mail problem must not undo a payment that already went through
+    console.error(error)
+  }
 
   return Response.json({ ok: true })
 }
