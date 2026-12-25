@@ -3,6 +3,8 @@ import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 
 import { connectDB } from "@/lib/mongodb"
+import { clientIp, tooMany } from "@/lib/limit"
+import { loginSchema } from "@/lib/schemas"
 import User from "@/models/User"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -10,12 +12,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   providers: [
     Credentials({
-      async authorize(credentials) {
+      async authorize(credentials, req) {
+        const parsed = loginSchema.safeParse(credentials)
+        if (!parsed.success) return null
+
+        const { email, password } = parsed.data
+
+        if (await tooMany(`login:${clientIp(req)}:${email}`, 10, 600)) return null
+
         await connectDB()
-        const user = await User.findOne({ email: String(credentials.email).toLowerCase() })
+        const user = await User.findOne({ email })
         if (!user) return null
 
-        const match = await bcrypt.compare(String(credentials.password), user.password)
+        const match = await bcrypt.compare(password, user.password)
         if (!match) return null
 
         return { id: user.id, name: user.name, email: user.email }

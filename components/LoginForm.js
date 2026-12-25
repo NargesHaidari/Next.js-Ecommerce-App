@@ -38,8 +38,8 @@ export default function LoginForm({ next }) {
       })
 
       if (!res.ok) {
-        const data = await res.json()
-        setError(data.error)
+        const data = await res.json().catch(() => ({}))
+        setError(data.error || "Something went wrong, try again")
         setBusy(false)
         return
       }
@@ -48,7 +48,7 @@ export default function LoginForm({ next }) {
     const result = await signIn("credentials", { email: form.email, password: form.password, redirect: false })
 
     if (result.error) {
-      setError("Wrong email or password")
+      setError("Wrong email or password, or too many attempts. Try again in a few minutes.")
       setBusy(false)
       return
     }
