@@ -2,7 +2,8 @@ import Link from "next/link"
 
 import Reveal from "@/components/Reveal"
 import ProductCard from "@/components/ProductCard"
-import { categories, getProducts } from "@/lib/products"
+import { categories } from "@/lib/categories"
+import { getProducts } from "@/lib/products"
 
 export const metadata = { title: "All products" }
 
@@ -19,8 +20,7 @@ export default async function Products({ searchParams }) {
   const { category } = await searchParams
   const active = categories.find((item) => item.slug === category)
 
-  const products = await getProducts()
-  const shown = active ? products.filter((product) => product.category === active.api) : products
+  const shown = await getProducts(active ? active.slug : undefined)
 
   return (
     <div className={styles.page}>

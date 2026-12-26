@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import AddToCart from "@/components/AddToCart"
 import { getProduct } from "@/lib/products"
+import { categoryLabel } from "@/lib/categories"
 import { money } from "@/lib/money"
 
 const styles = {
@@ -17,6 +18,7 @@ const styles = {
   rating: "mt-3 opacity-70",
   price: "mt-6 text-4xl font-bold",
   text: "mt-6 leading-relaxed opacity-80",
+  stock: "mt-4 text-sm font-medium",
   buy: "mt-8",
 }
 
@@ -43,16 +45,20 @@ export default async function Product({ params }) {
         </div>
 
         <div>
-          <p className={styles.category}>{product.category}</p>
+          <p className={styles.category}>{categoryLabel(product.category)}</p>
           <h1 className={styles.title}>{product.title}</h1>
           <p className={styles.rating}>
             ★ {product.rating.rate} ({product.rating.count} reviews)
           </p>
           <p className={styles.price}>{money(product.price)}</p>
           <p className={styles.text}>{product.description}</p>
-          <div className={styles.buy}>
-            <AddToCart product={product} variant="page" />
-          </div>
+          {product.stock < 1 && <p className={styles.stock}>Sold out</p>}
+          {product.stock > 0 && product.stock <= 5 && <p className={styles.stock}>Only {product.stock} left</p>}
+          {product.stock > 0 && (
+            <div className={styles.buy}>
+              <AddToCart product={product} variant="page" />
+            </div>
+          )}
         </div>
       </div>
     </div>

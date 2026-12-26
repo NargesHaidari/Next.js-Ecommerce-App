@@ -1,6 +1,7 @@
 const nextConfig = {
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "fakestoreapi.com" }],
+    // Admins can paste any image URL, so every https host is allowed
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
 }
 

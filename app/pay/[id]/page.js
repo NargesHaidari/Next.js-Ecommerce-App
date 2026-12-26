@@ -24,7 +24,8 @@ const styles = {
   lineQty: "text-sm opacity-60",
   linePrice: "text-sm font-semibold",
   total: "mt-6 flex justify-between border-t border-dark/10 pt-4 text-lg font-bold dark:border-background/10",
-  note: "mt-4 rounded-xl bg-primary-light p-3 text-xs text-dark",
+  address: "mt-6 text-sm leading-relaxed opacity-80",
+  demo: "mt-4 text-xs opacity-60",
   actions: "mt-8 flex flex-wrap gap-3",
   primary: "rounded-full bg-dark px-6 py-3 font-semibold text-background transition hover:bg-primary-dark hover:text-dark dark:bg-primary dark:text-dark dark:hover:bg-primary-light",
   secondary: "rounded-full border border-dark/20 px-6 py-3 font-semibold transition hover:bg-primary-light hover:text-dark dark:border-background/30 dark:hover:bg-primary",
@@ -39,6 +40,7 @@ export default async function Pay({ params }) {
   if (!mongoose.isValidObjectId(id)) notFound()
 
   await connectDB()
+
   const order = await Order.findOne({ _id: id, userId: session.user.id }).lean()
   if (!order) notFound()
 
@@ -89,9 +91,14 @@ export default async function Pay({ params }) {
           <span>{money(order.total / 100)}</span>
         </div>
 
-        <p className={styles.note}>Test payment mode: no real card is charged.</p>
+        {order.address && (
+          <p className={styles.address}>
+            Shipping to {order.address.fullName}, {order.address.line1}, {order.address.city} {order.address.postalCode}, {order.address.country}
+          </p>
+        )}
 
         <PayButton id={String(order._id)} />
+        <p className={styles.demo}>Demo store: no real card is charged.</p>
       </div>
     </div>
   )

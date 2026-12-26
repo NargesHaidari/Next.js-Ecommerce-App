@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -29,46 +28,16 @@ const styles = {
   summaryTitle: "text-xl font-bold",
   summaryRow: "mt-4 flex justify-between text-sm",
   summaryTotal: "mt-4 flex justify-between border-t border-dark/20 pt-4 text-lg font-bold",
-  error: "mt-4 text-sm font-medium",
-  checkout: "mt-6 w-full rounded-full bg-dark px-6 py-3.5 font-semibold text-background transition hover:bg-white hover:text-dark disabled:opacity-60",
+  checkout: "mt-6 w-full rounded-full bg-dark px-6 py-3.5 font-semibold text-background transition hover:bg-white hover:text-dark",
 }
 
 export default function CartView() {
   const { items, total, setQty, remove } = useCart()
   const { status } = useSession()
   const router = useRouter()
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
 
-  async function checkout() {
-    if (status !== "authenticated") {
-      router.push("/login?next=/cart")
-      return
-    }
-
-    setBusy(true)
-    setError("")
-
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: items.map((item) => ({ id: item.id, qty: item.qty })) }),
-      })
-      const data = await res.json()
-
-      if (!res.ok) {
-        setError(data.error)
-        setBusy(false)
-        return
-      }
-
-      router.push(`/pay/${data.id}`)
-    } catch {
-      // A dropped connection would otherwise leave the button disabled forever
-      setError("Could not reach the server, try again")
-      setBusy(false)
-    }
+  function checkout() {
+    router.push(status === "authenticated" ? "/checkout" : "/login?next=/checkout")
   }
 
   if (items.length === 0) {
@@ -131,8 +100,7 @@ export default function CartView() {
           <span>Total</span>
           <span>{money(total)}</span>
         </div>
-        {error && <p className={styles.error}>{error}</p>}
-        <button onClick={checkout} disabled={busy} className={styles.checkout}>
+        <button onClick={checkout} className={styles.checkout}>
           {status === "authenticated" ? "Checkout" : "Login to checkout"}
         </button>
       </aside>

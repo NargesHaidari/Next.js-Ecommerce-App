@@ -36,10 +36,21 @@ export default function Footer() {
           <Link href="/orders" className={styles.link}>
             My orders
           </Link>
+          <Link href="/terms" className={styles.link}>
+            Terms of service
+          </Link>
+          <Link href="/privacy" className={styles.link}>
+            Privacy policy
+          </Link>
+          <Link href="/returns" className={styles.link}>
+            Returns and refunds
+          </Link>
         </nav>
       </div>
 
-      <p className={styles.copy}>© {new Date().getFullYear()} ShikShop. All rights reserved.</p>
+      <p className={styles.copy}>
+        © {new Date().getFullYear()} ShikShop. ShikShop is a demo project: no real orders are placed and no payments are taken.
+      </p>
     </footer>
   )
 }

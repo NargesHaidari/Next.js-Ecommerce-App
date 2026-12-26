@@ -38,7 +38,8 @@ export default function Providers({ children }) {
 
   useEffect(() => {
     const saved = localStorage.getItem("cart")
-    if (saved) setItems(JSON.parse(saved))
+    // Carts saved before products moved to the database hold numeric ids that no longer exist
+    if (saved) setItems(JSON.parse(saved).filter((item) => typeof item.id === "string"))
     setLoaded(true)
   }, [])
 

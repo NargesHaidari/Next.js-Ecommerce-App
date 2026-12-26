@@ -21,7 +21,7 @@ const styles = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${font.variable} ${styles.html}`}>
+    <html lang="en" translate="no" className={`${font.variable} ${styles.html}`}>
       <body className={styles.body}>
         <Providers>
           <Navbar />

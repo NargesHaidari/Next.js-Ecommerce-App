@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 
 import AddToCart from "@/components/AddToCart"
+import { categoryLabel } from "@/lib/categories"
 import { money } from "@/lib/money"
 
 const styles = {
@@ -14,6 +15,7 @@ const styles = {
   rating: "text-sm opacity-70",
   bottom: "mt-auto flex flex-wrap items-center justify-between gap-2 pt-3",
   price: "text-lg font-bold",
+  soldOut: "text-sm font-semibold opacity-60",
 }
 
 export default function ProductCard({ product }) {
@@ -24,7 +26,7 @@ export default function ProductCard({ product }) {
       </Link>
 
       <div className={styles.body}>
-        <span className={styles.category}>{product.category}</span>
+        <span className={styles.category}>{categoryLabel(product.category)}</span>
         <Link href={`/products/${product.id}`} className={styles.title}>
           {product.title}
         </Link>
@@ -34,7 +36,7 @@ export default function ProductCard({ product }) {
 
         <div className={styles.bottom}>
           <span className={styles.price}>{money(product.price)}</span>
-          <AddToCart product={product} variant="card" />
+          {product.stock > 0 ? <AddToCart product={product} variant="card" /> : <span className={styles.soldOut}>Sold out</span>}
         </div>
       </div>
     </article>
